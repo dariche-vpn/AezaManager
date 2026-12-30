@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 490" fill="none">
+<defs>
+<linearGradient id="top" x2=".8" y2="1"><stop stop-color="#f8ffff"/><stop offset="1" stop-color="#88bbff"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#347df5"/><stop offset="1" stop-color="#1344bf"/></linearGradient>
+<linearGradient id="front"><stop stop-color="#2052ba"/><stop offset="1" stop-color="#0b2777"/></linearGradient>
+<g id="unit" stroke="#90d5ff" stroke-width="1.5" stroke-linejoin="round">
+<path fill="url(#side)" d="M170 150l150 76 150-76v47l-150 76-150-76Z"/>
+<path fill="url(#front)" d="M170 150l150 76v47l-150-76Z"/>
+<path fill="url(#top)" stroke="white" d="M170 150l150-76 150 76-150 76Z"/>
+<g transform="translate(192 185) skewY(27)" stroke="none">
+<circle r="5" fill="#4bffda"/><circle cx="17" r="5" fill="#6ba2fc"/>
+<rect x="42" y="-5" width="65" height="10" rx="5" fill="#071d5a"/>
+<path d="M49 0h41" stroke="#61bfff" stroke-width="3"/>
+</g>
+<path d="M350 231v16m9-21v16m9-21v16m9-21v16m9-21v16m9-21v16m9-21v16m9-21v16m9-21v16m9-21v16m9-21v16" stroke="#193f9b" stroke-width="4"/>
+</g>
+<g id="node"><ellipse rx="25" ry="13" fill="#3baaff" fill-opacity=".26" stroke="#67d5ff"/><ellipse rx="10" ry="5" fill="#79ffec"/></g>
+</defs>
+<g stroke="#65bfff" stroke-opacity=".7" stroke-width="2">
+<path d="M320 459 34 314l286-145 286 145Z" stroke-dasharray="4 8"/>
+<path d="M320 434 85 315l235-119 235 119Z" fill="#2969db" fill-opacity=".4"/>
+<path d="M320 413 120 312l200-101 200 101Z" fill="#0c245c"/>
+<path d="m210 348-88 46H55m375-46 88 46h67M194 257l-90-45v-52m342 97 90-45v-52M320 390v70"/>
+</g>
+<use href="#node" x="55" y="394"/><use href="#node" x="585" y="394"/><use href="#node" x="104" y="160"/><use href="#node" x="536" y="160"/><use href="#node" x="320" y="460"/>
+<use href="#unit" y="118"/><use href="#unit" y="51"/><use href="#unit" y="-16"/>
+<path d="m269 144 42-38 17 1 43 37-25 1-27-24-14 14h18l10 10Z" fill="#2860dd"/>
+<g stroke="#92cdff" stroke-width="2"><path d="M175 69v20m-10-10h20M477 47v18m-9-9h18M544 274v16m-8-8h16M78 256v16m-8-8h16"/></g></svg>

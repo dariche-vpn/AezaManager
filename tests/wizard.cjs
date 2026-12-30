@@ -1,0 +1,71 @@
+const {chromium} = require('playwright');
+const {spawn} = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {randomBytes} = require('node:crypto');
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(),'aeza-wizard-'));
+const data = path.join(root,'storage');
+const installer = path.join(root,'setup.php');
+for (const name of ['public','src','setup.php']) fs.cpSync(name,path.join(root,name),{recursive:true});
+const server = spawn('php',['-S','127.0.0.1:18788','-t','public'],{
+    cwd:root,env:{...process.env,AEZA_DATA:data},windowsHide:true,stdio:'ignore'
+});
+(async()=>{
+    const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || undefined});
+    try {
+        const page = await browser.newPage({viewport:{width:375,height:812}});
+        page.setDefaultTimeout(5000);
+        const url = 'http://127.0.0.1:18788/';
+        await page.goto(url);
+        await page.waitForSelector('#token');
+        const tokenFile = path.join(data,'setup.token');
+        const token = fs.readFileSync(tokenFile,'utf8');
+        assert.ok(!((await page.content()).includes(token)));
+        assert.equal((await page.request.post(url,{form:{op:'verify',token}})).status(),403);
+        const csrf = await page.inputValue('[name=csrf]');
+        const password = randomBytes(18).toString('hex');
+        await page.request.post(url,{form:{op:'install',csrf,password,confirm:password}});
+        assert.ok(!fs.existsSync(path.join(data,'admin.hash')));
+        await page.fill('#token','invalid');
+        await page.click('button');
+        await page.waitForSelector('.bad');
+        await page.click('.wallet-link');
+        assert.equal(await page.innerText('h1'),'Verify ownership');
+        await page.fill('#token',token);
+        await page.click('button');
+        await page.fill('#password',password);
+        await page.fill('#confirm',password+'x');
+        await page.click('button');
+        await page.waitForSelector('.bad');
+        assert.ok(!fs.existsSync(path.join(data,'master.key')));
+        await page.fill('#password',password);
+        await page.fill('#confirm',password);
+        await page.click('button');
+        await page.waitForSelector('.entry .notice');
+        assert.match(await page.innerText('.entry .notice'),/setup.php/);
+        assert.ok(!fs.existsSync(tokenFile));
+        const hashFile = path.join(data,'admin.hash');
+        const hash = fs.readFileSync(hashFile);
+        await page.request.post(url,{form:{op:'install',csrf:await page.inputValue('[name=csrf]'),password,confirm:password}});
+        assert.deepEqual(fs.readFileSync(hashFile),hash);
+        await page.fill('#password',password);
+        await page.click('.entry .primary');
+        await page.waitForSelector('.setup-warning');
+        fs.unlinkSync(installer);
+        await page.reload();
+        await page.waitForSelector('.panel');
+        assert.equal(await page.locator('.setup-warning').count(),0);
+        await page.click('aside form button');
+        await page.fill('#password',password);
+        await page.click('.entry .primary');
+        await page.waitForSelector('.panel');
+        fs.copyFileSync('setup.php',installer);
+        fs.unlinkSync(hashFile);
+        assert.equal((await page.goto(url)).status(),503);
+        assert.ok(!fs.existsSync(tokenFile));
+        console.log('Wizard checks passed');
+    } finally { await browser.close(); }
+})().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>server.kill());

@@ -1,0 +1,7 @@
+@import "tailwindcss" source(none);
+@source "./view.php";
+@source "./wallet.php";
+@plugin "daisyui" {
+ themes: light --default, dark;
+ logs: false;
+}

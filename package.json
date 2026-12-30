@@ -1,0 +1,16 @@
+{
+  "name": "aeza-manager",
+  "private": true,
+  "devDependencies": {
+    "@fontsource-variable/vazirmatn": "^6.0.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "lucide-static": "^1.96.0",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "scripts": {
+    "build": "tailwindcss -i ./src/base.css -o ./public/assets/ui.css --minify"
+  },
+  "license": "MIT"
+}
