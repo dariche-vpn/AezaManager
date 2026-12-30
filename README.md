@@ -12,6 +12,10 @@ Both previews use synthetic accounts.
 
 ## Quick start
 
+**[Download the latest hosting ZIP](https://github.com/dariche-vpn/AezaManager/releases/latest)** · [Hosting installation guide](INSTALL.md)
+
+For local development, follow the steps below.
+
 Use PHP 8.2+ with curl, pdo_sqlite, sodium, session and mbstring. Enable intl for server-side Solar Hijri dates. Without it, a modern browser with JavaScript and Intl formats these dates. The compiled CSS and font are included.
 
 ~~~sh
@@ -67,11 +71,14 @@ Set `CHROME_PATH` to use an existing Chromium executable. Tests use temporary st
 
 ## Publishing
 
-Review the staged file list and diff before committing. Never publish your working directory as a ZIP. Keep credentials, databases, payment links, private screenshots and backups outside version control. After reviewing and committing the source, create an archive from that commit.
+Push a stable version tag from a reviewed commit to run [the release workflow](.github/workflows/release.yml). It checks PHP, runs tests, packages the runtime files from Git, verifies the installer and publishes a GitHub Release with a ZIP and SHA-256 checksum. Ordinary branch pushes do not publish releases.
 
 ~~~sh
-git archive --format=zip --output=AezaManager-GitHub.zip HEAD
+git tag v1.0.1
+git push origin v1.0.1
 ~~~
+
+To build locally, use Git Bash or Linux with unzip and sha256sum. Run `bash scripts/package.sh v1.0.1` at the intended commit. Keep credentials, backups and private screenshots out of Git.
 
 ## License
 

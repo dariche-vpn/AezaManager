@@ -1,0 +1,48 @@
+name: Publish hosting release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate PHP and run tests
+        run: |
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          php tests/check.php
+      - name: Build and verify hosting ZIP
+        run: |
+          bash scripts/package.sh "$GITHUB_REF_NAME"
+          archive="AezaManager-$GITHUB_REF_NAME-hosting.zip"
+          sha256sum -c "$archive.sha256"
+          dest="$RUNNER_TEMP/hosting"
+          unzip -q "$archive" -d "$dest"
+          test ! -e "$dest/storage"
+          cd "$dest"
+          php -S 127.0.0.1:18788 -t public &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:18788/ -o "$RUNNER_TEMP/setup.html"
+          grep -q 'name="token"' "$RUNNER_TEMP/setup.html"
+          test -s storage/setup.token
+      - name: Publish release with verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="AezaManager-$GITHUB_REF_NAME-hosting.zip"
+          gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
+            --verify-tag --title "Aeza Manager $GITHUB_REF_NAME" \
+            --notes-file INSTALL.md --generate-notes
