@@ -25,3 +25,4 @@ initial-password*.txt
 Thumbs.db
 setup.token
 install.lock
+*.zip.sha256
